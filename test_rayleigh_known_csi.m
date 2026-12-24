@@ -14,18 +14,22 @@ for i = 1:length(EbN0_list)
     ebn0 = 10^(EbN0_list(i)/10); % dB to lineer
     s_uncoded = sqrt(1 / (2*ebn0)); % kodsuz gurultu std
     s_coded = sqrt(1 / (2*R*ebn0)); % kodlu gurultu std (Es = R*Eb)
+    N0 = 2*s_coded^2; % kodlu durumda karmasik gurultu varyansi, w ~ CN(0, N0)
 
     % uncoded BPSK
-    err = 0; 
+    err = 0;
+    fe = 0;
     bits = 0;
-    while err < minErr || bits < maxBits
+    while fe < minFrameErr && bits < maxBits
         u = randi([0 1], nBits, 1); % bilgi bitleri
         x = 1 - 2*u; % BPSK: 0->+1, 1->-1
         h = generate_j0_channel(nBits, fd, Ns); % Rayleigh kanal katsayilari
         y = h .* x + s_uncoded*(randn(size(x)) + 1j*randn(size(x))); % kanal + AWGN
 
         u_hat = real(conj(h) .* y) < 0; % known CSI esitleme ve sert karar
-        err = err + sum(u ~= u_hat);
+        e = sum(u ~= u_hat);
+        err = err + e;
+        fe = fe + (e > 0);
         bits = bits + nBits;
     end
     ber_uncoded(i) = err / bits;
@@ -39,7 +43,8 @@ for i = 1:length(EbN0_list)
         h = generate_j0_channel(length(x), fd, Ns);
         y = h .* x + s_coded*(randn(size(x)) + 1j*randn(size(x)));
 
-        u_hat = vitdec(real(conj(h) .* y), trellis, tblen, 'term', 'unquant');
+        soft = real(conj(h) .* y) / N0; % Eq. (3), known CSI: h_hat = h, P = 0
+        u_hat = vitdec(soft, trellis, tblen, 'term', 'unquant');
         e = sum(u ~= u_hat(1:nBits));
         err = err + e;
         fe = fe + (e > 0); % bu frame en az 1 hata varsa sayaci 1 artir

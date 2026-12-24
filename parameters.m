@@ -14,6 +14,7 @@ Ns = 16;                       % sinus sayisi
 
 EbN0_list = 0:2:20;    % dB
 minErr = 100;
+minFrameErr = 100;
 maxBits = 1e7;  % max no of bits for limiting to code from going to infitity
 
 rng(1);
