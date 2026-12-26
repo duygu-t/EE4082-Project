@@ -18,6 +18,8 @@ Np = Np_list(i_Np);
 S = load('kalmannet_nets.mat'); % egitilmis aglar
 assert(isequal(S.fd_list, fd_list) && isequal(S.Np_list, Np_list), ...
     'parameters.m degismis: run_train_kalmannet ile aglari yeniden egitin');
+assert(isfield(S.opt, 'a_rule') && strcmp(S.opt.a_rule, 'Np'), ...
+    'kalmannet_nets.mat eski surum'); % verify nets were trained with a_Np
 net_sup = S.nets{i_fd, i_Np, 1};
 net_unsup = S.nets{i_fd, i_Np, 2};
 a = besselj(0, 2*pi*fd); % AR(1) katsayisi, 1 sembollik korelasyondan (proposal)
@@ -49,8 +51,8 @@ for i = 1:length(EbN0_list)
         [h_hat(:,2), P(:,2)] = estimate_ls(y, is_pilot, pilot, a, N0);
         [h_hat(:,3), P(:,3)] = estimate_kf(y, is_pilot, pilot, a, N0);
         [h_hat(:,4), P(:,4)] = estimate_kf(y, is_pilot, pilot, a_Np, N0);
-        [h_hat(:,5), P(:,5)] = estimate_kalmannet(y, is_pilot, pilot, a, N0, fd, net_sup);
-        [h_hat(:,6), P(:,6)] = estimate_kalmannet(y, is_pilot, pilot, a, N0, fd, net_unsup);
+        [h_hat(:,5), P(:,5)] = estimate_kalmannet(y, is_pilot, pilot, a_Np, N0, fd, net_sup);   % use a_Np to match training
+        [h_hat(:,6), P(:,6)] = estimate_kalmannet(y, is_pilot, pilot, a_Np, N0, fd, net_unsup); % use a_Np to match training
 
         % pilotlari cikar, sadece veri sembolleri kalsin
         y = y(~is_pilot); h = h(~is_pilot);
