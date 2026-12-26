@@ -9,4 +9,5 @@ opt.nIter = 1500;          % egitim adimi
 opt.lr = 5e-3;             % baslangic ogrenme hizi
 opt.EbN0_range = [0 20];   % dB, tek ag butun SNR araligini gorur
 opt.seed = 100;            % egitim tohumu, testlerdeki rng(1)'den farkli
+opt.a_rule = 'Np';         % match saved nets: a = J0(2*pi*fd*Np)^(1/Np)
 opt.R = R; opt.Ns = Ns; opt.pilot = pilot;

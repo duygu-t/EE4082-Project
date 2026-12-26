@@ -29,6 +29,7 @@ nFd = length(fd_list); nNp = length(Np_list); nSNR = length(EbN0_list);
 % sonuclarin hangi ayarlarla uretildigi; ayarlar degisirse eski dosya kullanilmaz
 cfg.fd_list = fd_list; cfg.Np_list = Np_list; cfg.EbN0_list = EbN0_list;
 cfg.nBits = nBits; cfg.minFrameErr = minFrameErr; cfg.maxBits = maxBits;
+cfg.ls_mode = 'hold'; % invalidate old sweep_results.mat if LS changes
 cfg.nets = S.nets;
 
 results_file = 'sweep_results.mat';
@@ -79,7 +80,7 @@ for i = 1:nFd
 
                 h_hat = zeros(length(x), nRx); P = zeros(length(x), nRx);
                 h_hat(:,1) = h; % known CSI: h_hat = h, P = 0
-                [h_hat(:,2), P(:,2)] = estimate_ls(y, is_pilot, pilot, a, N0);
+                [h_hat(:,2), P(:,2)] = estimate_ls(y, is_pilot, pilot); % sample-and-hold LS (P=0)
                 [h_hat(:,3), P(:,3)] = estimate_kf(y, is_pilot, pilot, a, N0);
                 [h_hat(:,4), P(:,4)] = estimate_kf(y, is_pilot, pilot, a_Np, N0);
                 [h_hat(:,5), P(:,5)] = estimate_kalmannet(y, is_pilot, pilot, a_Np, N0, fd, S.nets{i,j,1});
@@ -93,8 +94,8 @@ for i = 1:nFd
                     m = real(conj(h_hat(:,r)) .* y);
                     u_hat = vitdec(m ./ (N0 + P(:,r)), trellis, tblen, 'term', 'unquant'); % Eq. (3)
                     e = sum(u ~= u_hat(1:nBits));
-                    if r == 1
-                        e_P0 = e; % known CSI'da P = 0, iki metrik ayni
+                    if r == 1 || r == 2
+                        e_P0 = e; % P = 0 for Known CSI and LS, both metrics match
                     else
                         u_hat = vitdec(m / N0, trellis, tblen, 'term', 'unquant'); % P = 0
                         e_P0 = sum(u ~= u_hat(1:nBits));

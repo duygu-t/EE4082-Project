@@ -44,7 +44,7 @@ for i = 1:length(EbN0_list)
 
         h_hat = zeros(length(x), nRx); P = zeros(length(x), nRx);
         h_hat(:,1) = h; % known CSI: h_hat = h, P = 0
-        [h_hat(:,2), P(:,2)] = estimate_ls(y, is_pilot, pilot, a, N0);
+        [h_hat(:,2), P(:,2)] = estimate_ls(y, is_pilot, pilot); % sample-and-hold LS (P=0)
         [h_hat(:,3), P(:,3)] = estimate_kf(y, is_pilot, pilot, a, N0);
         [h_hat(:,4), P(:,4)] = estimate_kf(y, is_pilot, pilot, a_Np, N0);
 
