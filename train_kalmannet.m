@@ -1,13 +1,18 @@
 function [net, history] = train_kalmannet(fd, Np, mode, opt)
 % Tek bir (fd, Np) cifti icin KalmanNet egitimi (Adam)
 % mode : 'supervised' veya 'unsupervised'
-% opt  : run_train_kalmannet.m icinde tanimli egitim ayarlari
+% opt  : kalmannet_options.m icinde tanimli egitim ayarlari
 %
 % Her adimda yeni rastgele cerceveler uretilir. Cercevelerin Eb/N0 degeri
 % opt.EbN0_range icinde rastgele secilir; aga N0 verilmez.
 
 rng(opt.seed);
-a = besselj(0, 2*pi*fd);        % proposal'daki AR(1) katsayisi
+% Use pilot-spacing correlation when a_rule is 'Np' (matches main_sweep and saved nets)
+if isfield(opt, 'a_rule') && strcmp(opt.a_rule, 'Np')
+    a = besselj(0, 2*pi*fd*Np)^(1/Np); % pilot-spacing correlation
+else
+    a = besselj(0, 2*pi*fd);           % 1-symbol correlation
+end
 net = kalmannet_init(opt.nH);
 names = fieldnames(net);
 for i = 1:length(names)
